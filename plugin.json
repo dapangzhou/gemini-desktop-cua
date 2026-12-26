@@ -1,0 +1,20 @@
+{
+  "name": "gemini-desktop-cua",
+  "displayName": "Gemini Desktop CUA & Offload",
+  "version": "2.3.0",
+  "description": "Drive the official Windows Gemini Desktop app (Task Mode) via cua-driver with high-fidelity Markdown readback, multi-attachment uploads, and smart task offloading with local quality gates.",
+  "author": {
+    "name": "dapangzhou",
+    "url": "https://github.com/dapangzhou"
+  },
+  "homepage": "https://github.com/dapangzhou/gemini-desktop-cua",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dapangzhou/gemini-desktop-cua.git"
+  },
+  "suggestedPrompts": [
+    "Use gemini-desktop-cua to run a deep research report in local Gemini Desktop (Task Mode + Neon)",
+    "Check local Gemini Desktop status via gemini-desktop-cua check",
+    "Offload boilerplate generation and data cleaning to local Gemini Desktop with local quality gates"
+  ]
+}

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate plugin.json
+        shell: pwsh
+        run: |
+          $manifest = Get-Content -Raw -Encoding UTF8 plugin.json | ConvertFrom-Json
+          if (-not $manifest.name -or -not $manifest.version) {
+            throw "plugin.json missing required fields (name/version)"
+          }
+          Write-Host "Manifest OK: $($manifest.name) v$($manifest.version)"
+
+      - name: Syntax check gemini_cua.mjs
+        run: node --check skills/gemini-desktop-cua/scripts/gemini_cua.mjs
+
+      - name: CLI --help smoke test
+        run: node skills/gemini-desktop-cua/scripts/gemini_cua.mjs --help
+
+      - name: Syntax check PowerShell scripts
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "install.ps1",
+            "skills/gemini-desktop-offload/scripts/Invoke-GeminiTask.ps1"
+          )
+          foreach ($s in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $s), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$s : $($_.Message)" }
+              exit 1
+            }
+            Write-Host "PowerShell syntax OK: $s"
+          }
+
+      - name: Offline quality gate self-test (Invoke-GeminiTask.ps1)
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -File "skills\gemini-desktop-offload\scripts\Invoke-GeminiTask.ps1" -Action selftest-gate -Cwd (Get-Location).Path
